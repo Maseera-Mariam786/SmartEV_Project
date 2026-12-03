@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEV - Intelligent Charging & Route Optimization Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            500: '#10b981',
+                            600: '#059669',
+                            cyan: '#06b6d4',
+                            blue: '#3b82f6',
+                            darkBg: '#0b0f17',
+                            cardBg: '#131b2e',
+                            border: '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #0b0f17;
+            color: #f3f4f6;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Glowing Visual Effects */
+        .glow-green {
+            box-shadow: 0 0 20px -5px rgba(16, 185, 129, 0.4);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 20px -5px rgba(6, 182, 212, 0.4);
+        }
+        .text-glow-green {
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        .border-glow {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        .glass-card {
+            background: rgba(19, 27, 46, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f17;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+
+        /* Pulse Animations */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .pulse-effect {
+            animation: pulse-ring 2.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-emerald-500 selection:text-black">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-50 glass-card border-b border-slate-800 px-4 lg:px-8 py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Logo & Title -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 via-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-bolt text-slate-950 text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-2xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 via-cyan-300 to-blue-400 bg-clip-text text-transparent">SmartEV</span>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">v2.4 AI Active</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Intelligent Charging & Route Optimization Platform</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
+                <button onclick="scrollToSection('optimizer')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-emerald-400 hover:bg-slate-800/60 transition">
+                    <i class="fa-solid fa-route mr-1.5 text-emerald-400"></i> Route Optimizer
+                </button>
+                <button onclick="scrollToSection('telemetry')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-cyan-400 hover:bg-slate-800/60 transition">
+                    <i class="fa-solid fa-charging-station mr-1.5 text-cyan-400"></i> Live Stations
+                </button>
+                <button onclick="scrollToSection('calculator')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-blue-400 hover:bg-slate-800/60 transition">
+                    <i class="fa-solid fa-leaf mr-1.5 text-blue-400"></i> Impact Calculator
+                </button>
+                <button onclick="scrollToSection('architecture')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition">
+                    <i class="fa-solid fa-diagram-project mr-1.5 text-amber-400"></i> Architecture
+                </button>
+                <button onclick="scrollToSection('database')" class="px-3 py-2 rounded-lg text-slate-300 hover:text-purple-400 hover:bg-slate-800/60 transition">
+                    <i class="fa-solid fa-database mr-1.5 text-purple-400"></i> MongoDB Engine
+                </button>
+            </nav>
+
+            <!-- Quick Action Button -->
+            <div class="flex items-center space-x-3">
+                <button onclick="openReservationModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-semibold text-sm hover:opacity-90 transition glow-green flex items-center space-x-2">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span class="hidden sm:inline">Reserve Charger</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 lg:px-8 py-8 space-y-12">
+
+        <!-- Hero & Problem Statement Overview Section -->
+        <section class="glass-card rounded-3xl p-6 lg:p-10 relative overflow-hidden border border-slate-800">
+            <!-- Background Glow Gradients -->
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs font-mono text-emerald-400">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Solving EV Range Anxiety & Grid Bottlenecks</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                        Optimizing EV Trips <br>
+                        <span class="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                            Smart Telemetry & AI Routing
+                        </span>
+                    </h1>
+
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Eliminate range anxiety, dynamic wait times, and grid overloads. SmartEV dynamically predicts optimal charging stops based on real-time vehicle State-of-Charge (SoC), live charger availability, grid stress, and route topography.
+                    </p>
+
+                    <!-- Key Metrics Grid -->
+                    <div class="grid grid-cols-3 gap-4 pt-2">
+                        <div class="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800">
+                            <p class="text-xs text-slate-400">Average Wait Time Saved</p>
+                            <p class="text-xl sm:text-2xl font-bold text-emerald-400 mt-1">38 Min</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800">
+                            <p class="text-xs text-slate-400">Active Stations Integrated</p>
+                            <p class="text-xl sm:text-2xl font-bold text-cyan-400 mt-1">1,420+</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800">
+                            <p class="text-xs text-slate-400">CO₂ Reduced (Monthly)</p>
+                            <p class="text-xl sm:text-2xl font-bold text-blue-400 mt-1">84.2 Tons</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Environmental Impact Card / Info Box -->
+                <div class="lg:col-span-5 bg-slate-900/80 rounded-2xl p-6 border border-slate-800 space-y-4">
+                    <div class="flex items-center space-x-3 pb-3 border-b border-slate-800">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-white text-sm">Why This Problem Matters</h3>
+                            <p class="text-xs text-slate-400">Urban Mobility & Clean Energy Transition</p>
+                        </div>
+                    </div>
+
+                    <ul class="space-y-3 text-xs text-slate-300">
+                        <li class="flex items-start space-x-2.5">
+                            <i class="fa-solid fa-shield-virus text-emerald-400 mt-0.5"></i>
+                            <span><strong class="text-slate-100">Range Anxiety:</strong> Lack of real-time station availability deters over 42% of potential EV buyers.</span>
+                        </li>
+                        <li class="flex items-start space-x-2.5">
+                            <i class="fa-solid fa-plug-circle-bolt text-cyan-400 mt-0.5"></i>
+                            <span><strong class="text-slate-100">Grid Stabilization:</strong> Uncoordinated fast-charging spikes local power grid stress during peak hours.</span>
+                        </li>
+                        <li class="flex items-start space-x-2.5">
+                            <i class="fa-solid fa-cloud-sun-rain text-blue-400 mt-0.5"></i>
+                            <span><strong class="text-slate-100">Urban Air Quality:</strong> Transitioning ICE fleets to optimized EVs directly lowers PM2.5 and atmospheric carbon emissions.</span>
+                        </li>
+                    </ul>
+
+                    <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/20 text-xs text-emerald-300 flex items-center justify-between">
+                        <span><i class="fa-solid fa-circle-check mr-1.5"></i> MongoDB Backed Persistence Enabled</span>
+                        <span class="font-mono text-[10px] bg-emerald-500/20 px-2 py-0.5 rounded text-emerald-300">LIVE</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive EV Charging & Route Optimizer -->
+        <section id="optimizer" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-route text-emerald-400"></i>
+                        Interactive Route & Charger Optimizer
+                    </h2>
+                    <p class="text-sm text-slate-400">Simulate trip navigation with live SoC prediction and stop allocation</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Trip Configuration Form -->
+                <div class="lg:col-span-4 glass-card rounded-2xl p-6 border border-slate-800 space-y-5">
+                    <h3 class="text-base font-semibold text-white border-b border-slate-800 pb-3 flex items-center justify-between">
+                        <span>Trip Parameters</span>
+                        <i class="fa-solid fa-sliders text-xs text-slate-400"></i>
+                    </h3>
+
+                    <form id="routeForm" onsubmit="handleFindRoute(event)" class="space-y-4 text-xs">
+                        <!-- Vehicle Model -->
+                        <div>
+                            <label class="block text-slate-300 mb-1 font-medium">Vehicle Model</label>
+                            <select id="vehicleModel" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500 transition">
+                                <option value="Tesla Model 3 (75 kWh)">Tesla Model 3 Long Range (75 kWh)</option>
+                                <option value="Tata Nexon EV (40.5 kWh)">Tata Nexon EV Max (40.5 kWh)</option>
+                                <option value="Hyundai Ioniq 5 (72.6 kWh)">Hyundai Ioniq 5 (72.6 kWh)</option>
+                                <option value="MG ZS EV (50.3 kWh)">MG ZS EV (50.3 kWh)</option>
+                                <option value="Nissan Leaf (62 kWh)">Nissan Leaf e+ (62 kWh)</option>
+                            </select>
+                        </div>
+
+                        <!-- Start Location -->
+                        <div>
+                            <label class="block text-slate-300 mb-1 font-medium">Start Location</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-location-dot absolute left-3 top-3 text-emerald-400"></i>
+                                <input type="text" id="startLocation" value="Tech Hub Hubli Campus" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-emerald-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Destination -->
+                        <div>
+                            <label class="block text-slate-300 mb-1 font-medium">Destination</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-flag-checkered absolute left-3 top-3 text-cyan-400"></i>
+                                <input type="text" id="destLocation" value="Bengaluru Tech Park" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-emerald-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Battery SoC % Slider -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-slate-300 font-medium">Current Battery (SoC)</label>
+                                <span id="socValue" class="font-mono text-emerald-400 font-bold text-sm">38%</span>
+                            </div>
+                            <input type="range" id="socRange" min="10" max="100" value="38" oninput="document.getElementById('socValue').textContent = this.value + '%'" class="w-full accent-emerald-500 bg-slate-800 rounded-lg cursor-pointer h-2">
+                        </div>
+
+                        <!-- Optimize Button -->
+                        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-500 text-slate-950 font-bold hover:opacity-90 transition glow-green text-sm flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Find Optimal Charging Route</span>
+                        </button>
+                    </form>
+
+                    <!-- Dynamic Route Summary Box -->
+                    <div id="routeSummary" class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-xs space-y-2">
+                        <div class="flex justify-between text-slate-400">
+                            <span>Estimated Distance:</span>
+                            <span class="text-slate-200 font-mono font-semibold">412 km</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400">
+                            <span>Required Charging Stops:</span>
+                            <span class="text-emerald-400 font-mono font-semibold">2 Recommended</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400">
+                            <span>Est. Total Trip Time:</span>
+                            <span class="text-cyan-400 font-mono font-semibold">5h 45m (incl. charging)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Interactive Map Canvas / SVG View -->
+                <div class="lg:col-span-8 glass-card rounded-2xl p-6 border border-slate-800 flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-400 pulse-effect"></span>
+                            <h3 class="font-semibold text-white text-sm">Live Topographic & Charging Route Simulation</h3>
+                        </div>
+                        <div class="flex items-center space-x-3 text-xs text-slate-400">
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Available</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Busy</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-400"></span> Offline</span>
+                        </div>
+                    </div>
+
+                    <!-- SVG Interactive Simulated Map -->
+                    <div class="relative w-full h-80 my-4 bg-slate-950/80 rounded-xl border border-slate-800 overflow-hidden flex items-center justify-center">
+                        <svg id="routeSvg" class="w-full h-full" viewBox="0 0 800 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Simulated Topo Grid lines -->
+                            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.8"/>
+                            </pattern>
+                            <rect width="800" height="350" fill="url(#grid)" />
+
+                            <!-- Main Route Path Line -->
+                            <path id="mainPath" d="M 80 280 C 220 220, 280 120, 420 180 C 540 230, 640 100, 720 80" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                            <path id="activePath" d="M 80 280 C 220 220, 280 120, 420 180 C 540 230, 640 100, 720 80" stroke="url(#routeGradient)" stroke-width="4" stroke-dasharray="10 6" class="animate-pulse" stroke-linecap="round"/>
+
+                            <defs>
+                                <linearGradient id="routeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#10b981" />
+                                    <stop offset="50%" stop-color="#06b6d4" />
+                                    <stop offset="100%" stop-color="#3b82f6" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Node 1: Start Location -->
+                            <g transform="translate(80, 280)">
+                                <circle r="12" fill="#10b981" fill-opacity="0.2"/>
+                                <circle r="6" fill="#10b981"/>
+                                <text x="-25" y="25" fill="#f3f4f6" font-size="11" font-weight="bold">Start: Hubli</text>
+                            </g>
+
+                            <!-- Node 2: Charging Stop A (Optimal) -->
+                            <g id="chargerNode1" transform="translate(280, 150)" class="cursor-pointer group" onclick="selectStationFromMap('65a123f890c123456789a101')">
+                                <circle r="18" fill="#10b981" fill-opacity="0.2" class="animate-ping"/>
+                                <circle r="12" fill="#131b2e" stroke="#10b981" stroke-width="2"/>
+                                <text x="-8" y="4" fill="#10b981" font-family="FontAwesome" font-size="10">&#xf0e7;</text>
+                                <text x="-40" y="-18" fill="#e2e8f0" font-size="10" font-weight="semibold">Stop 1: Davanagere FastHUB</text>
+                                <text x="-40" y="-6" fill="#10b981" font-size="9">150 kW • 12 mins stop</text>
+                            </g>
+
+                            <!-- Node 3: Charging Stop B (Optimal) -->
+                            <g id="chargerNode2" transform="translate(520, 210)" class="cursor-pointer group" onclick="selectStationFromMap('65a123f890c123456789a102')">
+                                <circle r="18" fill="#06b6d4" fill-opacity="0.2" class="animate-ping"/>
+                                <circle r="12" fill="#131b2e" stroke="#06b6d4" stroke-width="2"/>
+                                <text x="-8" y="4" fill="#06b6d4" font-family="FontAwesome" font-size="10">&#xf0e7;</text>
+                                <text x="-40" y="28" fill="#e2e8f0" font-size="10" font-weight="semibold">Stop 2: Tumakuru Supercharge</text>
+                                <text x="-40" y="40" fill="#06b6d4" font-size="9">120 kW • 18 mins stop</text>
+                            </g>
+
+                            <!-- Node 4: Destination -->
+                            <g transform="translate(720, 80)">
+                                <circle r="12" fill="#3b82f6" fill-opacity="0.2"/>
+                                <circle r="6" fill="#3b82f6"/>
+                                <text x="-50" y="-15" fill="#f3f4f6" font-size="11" font-weight="bold">Dest: Bengaluru</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Live telemetry bar on canvas bottom -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                        <div>
+                            <span class="text-slate-400 block">Battery Depletion Rate</span>
+                            <span class="font-mono text-emerald-400 font-bold">14.2 kWh / 100km</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Grid Load Balance</span>
+                            <span class="font-mono text-cyan-400 font-bold">Optimal (Low Peak)</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Connector Compatibility</span>
+                            <span class="font-mono text-slate-200 font-bold">CCS2 / Type 2</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Weather / Elevation Impact</span>
+                            <span class="font-mono text-amber-400 font-bold">+3.2% Consumption</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Station Telemetry & Slot Reservation Form -->
+        <section id="telemetry" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-charging-station text-cyan-400"></i>
+                        Live Station Telemetry & Slot Booking
+                    </h2>
+                    <p class="text-sm text-slate-400">Real-time IoT charger status, power ratings, and direct slot booking</p>
+                </div>
+
+                <!-- Filter Buttons -->
+                <div class="flex items-center space-x-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800 text-xs">
+                    <button onclick="filterStations('all')" id="btnFilterAll" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold transition">All Stations</button>
+                    <button onclick="filterStations('fast')" id="btnFilterFast" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">Fast (>100 kW)</button>
+                    <button onclick="filterStations('available')" id="btnFilterAvail" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">Available Now</button>
+                </div>
+            </div>
+
+            <!-- Station Cards Grid -->
+            <div id="stationsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically populated via JS from simulated MongoDB -->
+            </div>
+        </section>
+
+        <!-- Environmental Impact Tracker & Calculator -->
+        <section id="calculator" class="glass-card rounded-3xl p-6 lg:p-8 border border-slate-800 space-y-6">
+            <div class="max-w-3xl">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-leaf text-emerald-400"></i>
+                    Environmental Impact Calculator
+                </h2>
+                <p class="text-sm text-slate-400 mt-1">
+                    Calculate your net atmospheric CO₂ savings, fossil-fuel displacement, and particulate matter ($PM_{2.5}$) offset by shifting to smart optimized EV routes.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-5 bg-slate-900/80 p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <label class="block text-xs font-semibold text-slate-300">Your Monthly Driving Distance (Kilometers)</label>
+                    <div class="flex items-center space-x-3">
+                        <input type="number" id="monthlyKm" value="1200" oninput="calculateImpact()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-emerald-400 font-mono font-bold text-lg focus:outline-none focus:border-emerald-500 transition">
+                        <span class="text-sm font-semibold text-slate-400">km / mo</span>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        <label class="block text-slate-400">Replaced Gasoline Vehicle Efficiency</label>
+                        <select id="gasEfficiency" onchange="calculateImpact()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-300 focus:outline-none">
+                            <option value="12">Standard Sedan (12 km/L)</option>
+                            <option value="9">SUV / Crossover (9 km/L)</option>
+                            <option value="15">Compact Hybrid (15 km/L)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Calculated Output Metrics -->
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-5 rounded-2xl bg-emerald-950/30 border border-emerald-500/20 text-center">
+                        <div class="w-10 h-10 mx-auto rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 mb-2">
+                            <i class="fa-solid fa-cloud-arrow-down text-lg"></i>
+                        </div>
+                        <p class="text-xs text-slate-400">Annual CO₂ Saved</p>
+                        <p id="co2Saved" class="text-2xl font-extrabold text-emerald-400 font-mono mt-1">2.76 Tons</p>
+                        <p class="text-[10px] text-emerald-500/80 mt-1">Equivalent to 125 trees</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-cyan-950/30 border border-cyan-500/20 text-center">
+                        <div class="w-10 h-10 mx-auto rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 mb-2">
+                            <i class="fa-solid fa-gas-pump text-lg"></i>
+                        </div>
+                        <p class="text-xs text-slate-400">Fuel Displacement</p>
+                        <p id="fuelSaved" class="text-2xl font-extrabold text-cyan-400 font-mono mt-1">1,200 Liters</p>
+                        <p class="text-[10px] text-cyan-500/80 mt-1">$1,440/yr cost saved</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-blue-950/30 border border-blue-500/20 text-center">
+                        <div class="w-10 h-10 mx-auto rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 mb-2">
+                            <i class="fa-solid fa-wind text-lg"></i>
+                        </div>
+                        <p class="text-xs text-slate-400">PM2.5 Offset</p>
+                        <p id="pmOffset" class="text-2xl font-extrabold text-blue-400 font-mono mt-1">1.84 kg</p>
+                        <p class="text-[10px] text-blue-500/80 mt-1">Clean air index booster</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Architecture & Flowchart Interactive Viewer -->
+        <section id="architecture" class="space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-diagram-project text-amber-400"></i>
+                    System Architecture & Workflow Flowchart
+                </h2>
+                <p class="text-sm text-slate-400">Technical layering, ML engine pipelines, and system execution logic</p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 border border-slate-800">
+                <!-- Navigation Tabs for Diagrams -->
+                <div class="flex space-x-2 border-b border-slate-800 pb-4 text-xs font-semibold">
+                    <button onclick="switchArchTab('layers')" id="tabLayers" class="px-4 py-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 transition">System Architecture Layers</button>
+                    <button onclick="switchArchTab('flowchart')" id="tabFlowchart" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">Input-Processing-Output Flowchart</button>
+                </div>
+
+                <!-- Tab 1: System Architecture Layers -->
+                <div id="archLayersView" class="pt-6 space-y-4">
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                        <div class="flex items-center space-x-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">
+                            <i class="fa-solid fa-mobile-screen"></i> 1. User Layer (Web & Mobile Application)
+                        </div>
+                        <p class="text-xs text-slate-300">Interactive Map View, Real-Time Navigation Guidance, Station Slot Reservation UI, Fleet Management Dashboard.</p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                        <div class="flex items-center space-x-2 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-2">
+                            <i class="fa-solid fa-network-wired"></i> 2. API & Service Gateway Layer
+                        </div>
+                        <p class="text-xs text-slate-300">REST/WebSocket Gateway, OpenStreetMap/GIS Services, Vehicle Telematics API Connector, Payment Gateways.</p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                        <div class="flex items-center space-x-2 text-blue-400 text-xs font-bold uppercase tracking-wider mb-2">
+                            <i class="fa-solid fa-brain"></i> 3. SmartEV Core Machine Learning & Data Layer
+                        </div>
+                        <p class="text-xs text-slate-300">Route Optimization Engine (Dijkstra + Battery Degradation Curves), Queue Wait-Time Predictor, Grid Load Balancer, Telemetry Analyzer.</p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                        <div class="flex items-center space-x-2 text-purple-400 text-xs font-bold uppercase tracking-wider mb-2">
+                            <i class="fa-solid fa-database"></i> 4. Database & External IoT Integration Layer
+                        </div>
+                        <p class="text-xs text-slate-300">MongoDB Database (`stations`, `reservations`), Live IoT Charger Sensors (OCPP protocol), Power Grid Utility Feeds.</p>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Workflow Flowchart -->
+                <div id="archFlowchartView" class="pt-6 hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-center">
+                        <div class="p-4 rounded-xl bg-slate-900 border border-emerald-500/30 text-xs space-y-2">
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-bold">INPUT</span>
+                            <h4 class="font-bold text-white text-sm">Data Ingestion</h4>
+                            <p class="text-slate-400 text-[11px]">User Destination, Current SoC %, Vehicle Type, IoT Charger Feeds</p>
+                        </div>
+
+                        <div class="hidden md:flex items-center justify-center text-slate-600">
+                            <i class="fa-solid fa-arrow-right text-lg"></i>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-900 border border-cyan-500/30 text-xs space-y-2">
+                            <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 font-mono font-bold">PROCESSING</span>
+                            <h4 class="font-bold text-white text-sm">AI Route Calculation</h4>
+                            <p class="text-slate-400 text-[11px]">ML Wait-time simulation, battery depletion curve, grid load query</p>
+                        </div>
+
+                        <div class="hidden md:flex items-center justify-center text-slate-600">
+                            <i class="fa-solid fa-arrow-right text-lg"></i>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-900 border border-blue-500/30 text-xs space-y-2">
+                            <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-mono font-bold">OUTPUT</span>
+                            <h4 class="font-bold text-white text-sm">Optimal Plan & Reservation</h4>
+                            <p class="text-slate-400 text-[11px]">Interactive Map, Charger Slot Lock in MongoDB, Turn-by-Turn stops</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Database Viewer (Simulated MongoDB Collection) -->
+        <section id="database" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-database text-purple-400"></i>
+                        Simulated MongoDB Database Inspector
+                    </h2>
+                    <p class="text-sm text-slate-400">Inspect live BSON/JSON collections for `stations` and user `reservations` stored in local memory</p>
+                </div>
+
+                <!-- Collection Switcher -->
+                <div class="flex items-center space-x-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800 text-xs">
+                    <button onclick="switchMongoCollection('reservations')" id="btnCollReservations" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold transition">`reservations` collection (<span id="resCount">0</span>)</button>
+                    <button onclick="switchMongoCollection('stations')" id="btnCollStations" class="px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition">`stations` collection (<span id="staCount">0</span>)</button>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 border border-slate-800 space-y-4">
+                <div class="flex items-center justify-between font-mono text-xs text-slate-400 pb-2 border-b border-slate-800">
+                    <span class="flex items-center gap-2">
+                        <i class="fa-solid fa-terminal text-purple-400"></i>
+                        <span>db.getCollection('<span id="currentCollName" class="text-purple-300">reservations</span>').find({})</span>
+                    </span>
+                    <button onclick="resetDbData()" class="text-xs text-red-400 hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-right"></i> Reset DB
+                    </button>
+                </div>
+
+                <!-- Database View Box -->
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 overflow-x-auto max-h-96">
+                    <pre id="jsonViewer" class="font-mono text-xs text-emerald-400 leading-relaxed"></pre>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Reservation Modal -->
+    <div id="reservationModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm hidden p-4">
+        <div class="glass-card max-w-md w-full rounded-3xl p-6 border border-slate-700 space-y-5 relative">
+            <button onclick="closeReservationModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Reserve Charging Slot</h3>
+                    <p class="text-xs text-slate-400">Stores document directly into MongoDB `reservations`</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleModalSubmit(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block text-slate-300 mb-1">Select EV Station</label>
+                    <select id="modalStationSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-purple-500">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-slate-300 mb-1">Driver Name / Vehicle Registration</label>
+                    <input type="text" id="modalDriverName" required placeholder="e.g. Rahul Sharma (KA-04-EV-2024)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-purple-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-300 mb-1">Plug Type</label>
+                        <select id="modalPlugType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-200 focus:outline-none">
+                            <option value="CCS2 Fast Charger">CCS2 Fast Charger</option>
+                            <option value="Type 2 AC">Type 2 AC</option>
+                            <option value="CHAdeMO">CHAdeMO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 mb-1">Duration (Mins)</label>
+                        <select id="modalDuration" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-200 focus:outline-none">
+                            <option value="30">30 Minutes</option>
+                            <option value="45">45 Minutes</option>
+                            <option value="60">60 Minutes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 text-white font-bold hover:bg-purple-500 transition shadow-lg shadow-purple-600/30 text-sm">
+                    Confirm Booking & Insert to MongoDB
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Page Footer -->
+    <footer class="border-t border-slate-800 glass-card mt-16 py-8 px-4 lg:px-8 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2">
+                <span class="font-bold text-slate-300">SmartEV Platform</span>
+                <span>• Environmental Assignment Deliverable</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="text-emerald-400"><i class="fa-solid fa-circle text-[8px] mr-1"></i> MongoDB Persistence Active</span>
+                <span>Built for Clean Energy & EV Optimization</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic & Data Simulation Script -->
+    <script>
+        // Simulated Initial MongoDB Collections Data
+        const INITIAL_STATIONS = [
+            {
+                _id: "65a123f890c123456789a101",
+                name: "Davanagere FastHUB Highway Charger",
+                location: "NH 48 Bypass, Davanagere",
+                powerKW: 150,
+                status: "Available",
+                connectors: ["CCS2", "Type 2"],
+                availablePlugs: 4,
+                totalPlugs: 6,
+                pricePerKWh: "₹18.50"
+            },
+            {
+                _id: "65a123f890c123456789a102",
+                name: "Tumakuru Smart Supercharge Point",
+                location: "Industrial Corridor, Tumakuru",
+                powerKW: 120,
+                status: "Available",
+                connectors: ["CCS2"],
+                availablePlugs: 2,
+                totalPlugs: 4,
+                pricePerKWh: "₹17.00"
+            },
+            {
+                _id: "65a123f890c123456789a103",
+                name: "Chitradurga Solar Powered Station",
+                location: "Fort View Road, Chitradurga",
+                powerKW: 60,
+                status: "In-Use",
+                connectors: ["CCS2", "CHAdeMO"],
+                availablePlugs: 0,
+                totalPlugs: 4,
+                pricePerKWh: "₹15.00"
+            },
+            {
+                _id: "65a123f890c123456789a104",
+                name: "Hubli Tech Park Grid Charger",
+                location: "Main Gate, Hubli",
+                powerKW: 200,
+                status: "Available",
+                connectors: ["CCS2", "Type 2"],
+                availablePlugs: 5,
+                totalPlugs: 8,
+                pricePerKWh: "₹19.00"
+            }
+        ];
+
+        const INITIAL_RESERVATIONS = [
+            {
+                _id: "65b987e6543210987654321a",
+                stationName: "Davanagere FastHUB Highway Charger",
+                driverName: "Anita Rao (KA-25-EV-8812)",
+                plugType: "CCS2 Fast Charger",
+                durationMins: 45,
+                timestamp: "2026-10-13T14:30:00Z",
+                status: "CONFIRMED"
+            }
+        ];
+
+        // State variables
+        let dbStations = JSON.parse(localStorage.getItem('smartev_stations')) || INITIAL_STATIONS;
+        let dbReservations = JSON.parse(localStorage.getItem('smartev_reservations')) || INITIAL_RESERVATIONS;
+        let activeMongoTab = 'reservations';
+
+        window.onload = function() {
+            saveToStorage();
+            renderStations(dbStations);
+            calculateImpact();
+            updateDatabaseViewer();
+            populateModalSelect();
+        };
+
+        function saveToStorage() {
+            localStorage.setItem('smartev_stations', JSON.stringify(dbStations));
+            localStorage.setItem('smartev_reservations', JSON.stringify(dbReservations));
+            document.getElementById('staCount').textContent = dbStations.length;
+            document.getElementById('resCount').textContent = dbReservations.length;
+        }
+
+        // Generate MongoDB ObjectId mock
+        function generateObjectId() {
+            const timestamp = Math.floor(Date.now() / 1000).toString(16);
+            return timestamp + 'xxxxxxxxxxxxxxxx'.replace(/[x]/g, () => (Math.floor(Math.random() * 16)).toString(16)).toLowerCase();
+        }
+
+        function renderStations(stations) {
+            const grid = document.getElementById('stationsGrid');
+            grid.innerHTML = '';
+
+            stations.forEach(sta => {
+                const isAvail = sta.status === 'Available';
+                const statusColor = isAvail ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' : 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+                
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-2xl p-5 border border-slate-800 space-y-4 flex flex-col justify-between hover:border-slate-700 transition';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${statusColor}">
+                                    <i class="fa-solid fa-circle text-[6px] mr-1"></i> ${sta.status}
+                                </span>
+                                <h3 class="font-bold text-white text-base mt-2">${sta.name}</h3>
+                                <p class="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                                    <i class="fa-solid fa-location-dot text-slate-500"></i> ${sta.location}
+                                </p>
+                            </div>
+                            <span class="text-xl font-mono font-extrabold text-cyan-400 bg-slate-900 px-2.5 py-1 rounded-xl border border-slate-800">
+                                ${sta.powerKW} <span class="text-xs text-slate-400">kW</span>
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 mt-4 text-xs bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                            <div>
+                                <span class="text-slate-500 block text-[10px]">Connectors</span>
+                                <span class="text-slate-200 font-semibold">${sta.connectors.join(', ')}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block text-[10px]">Available Bays</span>
+                                <span class="text-emerald-400 font-mono font-semibold">${sta.availablePlugs} / ${sta.totalPlugs} Plugs</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                        <span class="text-xs font-mono text-slate-400">Tariff: <strong class="text-slate-200">${sta.pricePerKWh}</strong>/kWh</span>
+                        <button onclick="openReservationModal('${sta.name}')" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 text-xs font-semibold transition border border-emerald-500/20">
+                            Reserve
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterStations(type) {
+            document.getElementById('btnFilterAll').className = "px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition";
+            document.getElementById('btnFilterFast').className = "px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition";
+            document.getElementById('btnFilterAvail').className = "px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition";
+
+            if (type === 'all') {
+                document.getElementById('btnFilterAll').className = "px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold transition";
+                renderStations(dbStations);
+            } else if (type === 'fast') {
+                document.getElementById('btnFilterFast').className = "px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold transition";
+                renderStations(dbStations.filter(s => s.powerKW >= 120));
+            } else if (type === 'available') {
+                document.getElementById('btnFilterAvail').className = "px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold transition";
+                renderStations(dbStations.filter(s => s.status === 'Available'));
+            }
+        }
+
+        function handleFindRoute(e) {
+            e.preventDefault();
+            const start = document.getElementById('startLocation').value;
+            const dest = document.getElementById('destLocation').value;
+            const soc = document.getElementById('socRange').value;
+
+            // Trigger visual glow on SVG
+            const activePath = document.getElementById('activePath');
+            activePath.classList.add('stroke-emerald-400');
+            
+            // Scroll smoothly to simulated map view
+            scrollToSection('optimizer');
+        }
+
+        function calculateImpact() {
+            const monthlyKm = parseFloat(document.getElementById('monthlyKm').value) || 0;
+            const gasEff = parseFloat(document.getElementById('gasEfficiency').value) || 12;
+
+            // Annual calculations
+            const annualKm = monthlyKm * 12;
+            const litersDisplaced = Math.round(annualKm / gasEff);
+            const co2SavedTons = ((litersDisplaced * 2.31) / 1000).toFixed(2); // ~2.31 kg CO2 per liter gas
+            const pmOffsetKg = ((annualKm * 0.000153)).toFixed(2); // Estimated particulate offset
+
+            document.getElementById('co2Saved').textContent = co2SavedTons + " Tons";
+            document.getElementById('fuelSaved').textContent = litersDisplaced.toLocaleString() + " Liters";
+            document.getElementById('pmOffset').textContent = pmOffsetKg + " kg";
+        }
+
+        function openReservationModal(stationName = '') {
+            populateModalSelect();
+            if (stationName) {
+                document.getElementById('modalStationSelect').value = stationName;
+            }
+            document.getElementById('reservationModal').classList.remove('hidden');
+        }
+
+        function closeReservationModal() {
+            document.getElementById('reservationModal').classList.add('hidden');
+        }
+
+        function populateModalSelect() {
+            const select = document.getElementById('modalStationSelect');
+            select.innerHTML = '';
+            dbStations.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.name;
+                opt.textContent = `${s.name} (${s.powerKW} kW)`;
+                select.appendChild(opt);
+            });
+        }
+
+        function handleModalSubmit(e) {
+            e.preventDefault();
+            const newRes = {
+                _id: generateObjectId(),
+                stationName: document.getElementById('modalStationSelect').value,
+                driverName: document.getElementById('modalDriverName').value,
+                plugType: document.getElementById('modalPlugType').value,
+                durationMins: parseInt(document.getElementById('modalDuration').value),
+                timestamp: new Date().toISOString(),
+                status: "CONFIRMED"
+            };
+
+            dbReservations.unshift(newRes);
+            saveToStorage();
+            updateDatabaseViewer();
+            closeReservationModal();
+
+            // Highlight MongoDB section
+            scrollToSection('database');
+        }
+
+        function switchArchTab(tab) {
+            if (tab === 'layers') {
+                document.getElementById('archLayersView').classList.remove('hidden');
+                document.getElementById('archFlowchartView').classList.add('hidden');
+                document.getElementById('tabLayers').className = "px-4 py-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 transition";
+                document.getElementById('tabFlowchart').className = "px-4 py-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition";
+            } else {
+                document.getElementById('archLayersView').classList.add('hidden');
+                document.getElementById('archFlowchartView').classList.remove('hidden');
+                document.getElementById('tabLayers').className = "px-4 py-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition";
+                document.getElementById('tabFlowchart').className = "px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 transition";
+            }
+        }
+
+        function switchMongoCollection(coll) {
+            activeMongoTab = coll;
+            document.getElementById('currentCollName').textContent = coll;
+
+            if (coll === 'reservations') {
+                document.getElementById('btnCollReservations').className = "px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold transition";
+                document.getElementById('btnCollStations').className = "px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition";
+            } else {
+                document.getElementById('btnCollStations').className = "px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold transition";
+                document.getElementById('btnCollReservations').className = "px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 transition";
+            }
+            updateDatabaseViewer();
+        }
+
+        function updateDatabaseViewer() {
+            const data = activeMongoTab === 'reservations' ? dbReservations : dbStations;
+            document.getElementById('jsonViewer').textContent = JSON.stringify(data, null, 2);
+        }
+
+        function resetDbData() {
+            dbStations = INITIAL_STATIONS;
+            dbReservations = INITIAL_RESERVATIONS;
+            saveToStorage();
+            renderStations(dbStations);
+            updateDatabaseViewer();
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function selectStationFromMap(stationId) {
+            const sta = dbStations.find(s => s._id === stationId);
+            if (sta) {
+                openReservationModal(sta.name);
+            }
+        }
+    </script>
+</body>
+</html>
